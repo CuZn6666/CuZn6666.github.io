@@ -1,24 +1,23 @@
 (() => {
   'use strict';
 
+  const { t, translate } = window.portfolioI18n;
+
   const examples = {
     cpp: {
       filename: 'engine.cpp',
       language: 'C++',
-      label: 'Illustrative C++ code',
-      html: `<span class="tok-keyword">#include</span> <span class="tok-string">&lt;vector&gt;</span>\n<span class="tok-keyword">#include</span> <span class="tok-string">&lt;chrono&gt;</span>\n\n<span class="tok-keyword">namespace</span> <span class="tok-type">engineering</span> {\n  <span class="tok-keyword">constexpr auto</span> focus = <span class="tok-string">"performance"</span>;\n\n  <span class="tok-keyword">void</span> <span class="tok-function">build</span>() {\n    <span class="tok-comment">// measure. profile. improve.</span>\n  }\n}`
+      html: `<span class="tok-keyword">#include</span> <span class="tok-string">&lt;vector&gt;</span>\n<span class="tok-keyword">#include</span> <span class="tok-string">&lt;chrono&gt;</span>\n\n<span class="tok-keyword">namespace</span> <span class="tok-type">engineering</span> {\n  <span class="tok-keyword">constexpr auto</span> focus = <span class="tok-string">"<span data-i18n="code.cpp.focus">performance</span>"</span>;\n\n  <span class="tok-keyword">void</span> <span class="tok-function">build</span>() {\n    <span class="tok-comment" data-i18n="code.cpp.comment">// measure. profile. improve.</span>\n  }\n}`
     },
     ml: {
       filename: 'model.py',
       language: 'Python',
-      label: 'Illustrative Python code',
-      html: `<span class="tok-keyword">import</span> numpy <span class="tok-keyword">as</span> np\n\n<span class="tok-keyword">class</span> <span class="tok-type">NeuralNetwork</span>:\n    <span class="tok-keyword">def</span> <span class="tok-function">forward</span>(self, x):\n        <span class="tok-keyword">for</span> layer <span class="tok-keyword">in</span> self.layers:\n            x = layer.forward(x)\n        <span class="tok-keyword">return</span> x\n\n    <span class="tok-comment"># understand every gradient</span>`
+      html: `<span class="tok-keyword">import</span> numpy <span class="tok-keyword">as</span> np\n\n<span class="tok-keyword">class</span> <span class="tok-type">NeuralNetwork</span>:\n    <span class="tok-keyword">def</span> <span class="tok-function">forward</span>(self, x):\n        <span class="tok-keyword">for</span> layer <span class="tok-keyword">in</span> self.layers:\n            x = layer.forward(x)\n        <span class="tok-keyword">return</span> x\n\n    <span class="tok-comment" data-i18n="code.ml.comment"># understand every gradient</span>`
     },
     quant: {
       filename: 'pricing.hpp',
       language: 'C++',
-      label: 'Illustrative quantitative C++ code',
-      html: `<span class="tok-keyword">struct</span> <span class="tok-type">Statistics</span> {\n  <span class="tok-keyword">double</span> mean;\n  <span class="tok-keyword">double</span> std_error;\n};\n\n<span class="tok-type">Statistics</span> <span class="tok-function">estimate</span>(\n    <span class="tok-keyword">const</span> Paths&amp; paths);\n\n<span class="tok-comment">// precision in every step</span>`
+      html: `<span class="tok-keyword">struct</span> <span class="tok-type">Statistics</span> {\n  <span class="tok-keyword">double</span> mean;\n  <span class="tok-keyword">double</span> std_error;\n};\n\n<span class="tok-type">Statistics</span> <span class="tok-function">estimate</span>(\n    <span class="tok-keyword">const</span> Paths&amp; paths);\n\n<span class="tok-comment" data-i18n="code.quant.comment">// precision in every step</span>`
     }
   };
 
@@ -31,7 +30,9 @@
     const snippet = examples[name];
     if (!snippet || !editor) return;
     editor.innerHTML = snippet.html;
-    editor.setAttribute('aria-label', snippet.label);
+    editor.setAttribute('data-i18n-aria-label', `code.${name}.label`);
+    editor.setAttribute('aria-label', t(`code.${name}.label`));
+    translate(editor);
     filename.textContent = snippet.filename;
     if (editorFooter) editorFooter.innerHTML = `UTF-8 <span class="footer-separator">·</span> ${snippet.language}`;
     buttons.forEach(button => {
@@ -63,12 +64,14 @@
     function setMenu(open) {
       nav.classList.toggle('is-open', open);
       menuButton.setAttribute('aria-expanded', String(open));
-      menuButton.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+      menuButton.setAttribute('aria-label', t(open ? 'nav.close' : 'nav.open'));
     }
+    setMenu(false);
+    document.addEventListener('localechange', () => setMenu(nav.classList.contains('is-open')));
     menuButton.addEventListener('click', () => setMenu(!nav.classList.contains('is-open')));
     nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setMenu(false)));
     window.addEventListener('keydown', event => { if (event.key === 'Escape') setMenu(false); });
-    window.addEventListener('resize', () => { if (window.innerWidth > 820) setMenu(false); });
+    window.addEventListener('resize', () => { if (window.innerWidth > 1100) setMenu(false); });
   }
 
   const year = document.getElementById('year');
@@ -95,6 +98,7 @@
 
   let width = 0;
   let height = 0;
+  let pixelRatio = 0;
   let flakes = [];
   let frameId = 0;
   let lastFrame = 0;
@@ -127,6 +131,9 @@
 
   function resize() {
     const ratio = Math.min(window.devicePixelRatio || 1, 1.7);
+    // Text reflow must not recreate flakes or clear the running animation.
+    if (width === window.innerWidth && height === window.innerHeight && pixelRatio === ratio) return;
+    pixelRatio = ratio;
     width = window.innerWidth;
     height = window.innerHeight;
     canvas.width = Math.round(width * ratio);
@@ -175,9 +182,9 @@
   function updateButton() {
     if (!motionButton) return;
     motionButton.setAttribute('aria-pressed', String(running));
-    motionButton.setAttribute('aria-label', running ? 'Pause snowfall' : 'Resume snowfall');
-    motionButton.title = running ? 'Pause snowfall' : 'Resume snowfall';
-    if (motionLabel) motionLabel.textContent = running ? 'Snow on' : 'Snow off';
+    motionButton.setAttribute('aria-label', t(running ? 'motion.pause' : 'motion.resume'));
+    motionButton.title = t(running ? 'motion.pause' : 'motion.resume');
+    if (motionLabel) motionLabel.textContent = t(running ? 'motion.on' : 'motion.off');
   }
 
   function setRunning(shouldRun) {
@@ -189,6 +196,7 @@
     else drawStatic();
   }
 
+  document.addEventListener('localechange', updateButton);
   if (motionButton) motionButton.addEventListener('click', () => setRunning(!running));
   document.addEventListener('visibilitychange', () => {
     cancelAnimationFrame(frameId);

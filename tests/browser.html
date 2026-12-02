@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio browser checks</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>
+body { font: 16px system-ui; margin: 20px; background: #eaf3f7; color: #152431; }
+button, select { font: inherit; margin: 4px; padding: 6px; }
+iframe { display: block; border: 1px solid #789; height: 900px; margin-top: 15px; background: #05080d; }
+pre { white-space: pre-wrap; }
+</style>
+<h1>Portfolio browser checks</h1>
+<p id="status">Running…</p>
+<details><summary>Test results</summary><pre id="results"></pre></details>
+<label>Preview width <select id="width"><option>1440</option><option>1024</option><option>768</option><option selected>390</option><option>320</option></select></label>
+<button data-preview="de">DE</button><button data-preview="en">EN</button><button data-preview="zh-CN">CN</button>
+<iframe title="Portfolio responsive preview" width="390"></iframe>
+<script src="./browser.js"></script>
+</html>

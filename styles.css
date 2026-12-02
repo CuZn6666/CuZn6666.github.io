@@ -208,3 +208,38 @@ html.js-motion .reveal.is-visible { opacity: 1; transform: translateY(0); }
   *, *::before, *::after { animation-duration: .001ms!important; animation-iteration-count: 1!important; transition-duration: .001ms!important; }
   html.js-motion .reveal { opacity: 1; transform: none; }
 }
+
+/* Locale controls reuse the existing ice-blue palette and system typography. */
+.language-switcher { display: flex; flex: 0 0 auto; align-items: center; gap: 2px; color: var(--faint); font: 12px var(--mono); white-space: nowrap; }
+.language-switcher button { min-width: 29px; min-height: 36px; padding: 5px 3px; border: 0; border-radius: 4px; background: transparent; color: var(--muted); font: inherit; cursor: pointer; transition: color .2s, background .2s; }
+.language-switcher button:hover { color: var(--ice); }
+.language-switcher button[aria-pressed="true"] { color: var(--cyan); background: rgba(89, 172, 199, .1); box-shadow: inset 0 -2px 0 var(--cyan); }
+.section-heading h2 .i18n-plain, .contact-card h2 .i18n-plain, .section-index .i18n-plain, .terminal-caption .i18n-plain { color: inherit; }
+.contact-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 11px; }
+.hero > *, .about-grid > *, .experience-grid > *, .toolkit-grid > *, .metric-row > * { min-width: 0; }
+[data-i18n] { overflow-wrap: anywhere; }
+.eyebrow__indicator, .mini-line { flex-shrink: 0; }
+.terminal-frame__footer { gap: 12px; }
+.terminal-frame__footer > span:last-child { flex-shrink: 0; }
+:lang(de) .about-copy, :lang(de) .project-card__body, :lang(de) .experience-panel, :lang(de) .contact-card > p { hyphens: auto; }
+html:lang(zh-CN) { --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif; }
+html:lang(zh-CN) .hero h1, html:lang(zh-CN) .section-heading h2, html:lang(zh-CN) .contact-card h2 { letter-spacing: -.025em; }
+/* Longer translated navigation labels need the existing menu at tablet widths. */
+@media (min-width: 821px) and (max-width: 1100px) {
+  .site-header__inner { gap: 16px; }
+  .header-actions { margin-left: auto; }
+  .menu-toggle { display: flex; width: 37px; height: 37px; border: 1px solid var(--border); border-radius: 6px; background: rgba(33, 66, 83, .1); color: var(--white); align-items: center; justify-content: center; flex-direction: column; gap: 5px; cursor: pointer; }
+  .menu-toggle span { width: 16px; height: 1px; background: #c4e9f0; }
+  .primary-nav { position: absolute; top: 82px; left: 0; right: 0; display: none; flex-direction: column; align-items: stretch; gap: 0; padding: 14px; margin: 0; background: #0b1622; border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 30px 50px rgba(0,0,0,.35); }
+  .primary-nav.is-open { display: flex; }
+  .primary-nav a { padding: 12px; font-size: 14px; }
+}
+@media (max-width: 600px) {
+  .site-header__inner, .header-actions { gap: 7px; }
+  .language-switcher { gap: 0; }
+  .language-switcher button { min-width: 26px; }
+}
+@media (max-width: 360px) {
+  .brand { font-size: 14px; gap: 5px; }
+  .brand__symbol { display: none; }
+}
